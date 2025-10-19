@@ -24,7 +24,7 @@ class OrderServiceTest {
     @Test
     void testCalculateTotal_Success() {
         int orderId = 1;
-        Order order = new Order("Book", orderId, 3, 100.0); // 3 * 100.0 = 300.0
+        Order order = new Order(orderId,"Book",  3, 100.0); // 3 * 100.0 = 300.0
         when(orderRepository.getOrderById(orderId)).thenReturn(Optional.of(order));
         double total = orderService.calculateTotal(orderId);
         assertEquals(300.0, total);
@@ -43,10 +43,29 @@ class OrderServiceTest {
     @Test
     void testCalculateTotal_ZeroQuantityOrPrice() {
         int orderId = 3;
-        Order order = new Order("Pen", orderId, 0, 50.0);
+        Order order = new Order(orderId, "Pen", 0, 50.0);
         when(orderRepository.getOrderById(orderId)).thenReturn(Optional.of(order));
         double total = orderService.calculateTotal(orderId);
         assertEquals(0.0, total);
         verify(orderRepository, times(1)).getOrderById(orderId);
+    }
+
+    @Test
+    void testProcessOrder_Success() {
+        Order order = new Order(1, "Laptop", 2,1500.00);
+        when(orderRepository.saveOrder(order)).thenReturn(1);
+
+        String result = orderService.processOrder(order);
+        assertEquals("Order processed successfully", result);
+        verify(orderRepository, times(1)).saveOrder(order);
+    }
+
+    @Test void testProcessOrder_Failure() {
+        Order order = new Order(1, "Laptop", 2,1500.00);
+        when(orderRepository.saveOrder(order)).thenReturn(0);
+
+        String result = orderService.processOrder(order);
+        assertEquals("Order processed failed", result);
+        verify(orderRepository, times(1)).saveOrder(order);
     }
 }

@@ -6,7 +6,7 @@ public class Order {
     private int quantity;
     private double unitPrice;
 
-    public Order(String productName, int id, int quantity, double unitPrice) {
+    public Order(int id,  String productName, int quantity, double unitPrice) {
         this.productName = productName;
         this.id = id;
         this.quantity = quantity;
